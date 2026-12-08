@@ -33,6 +33,16 @@ def main() -> None:
         os.makedirs(parent, exist_ok=True)
     with open(output_path, "w", encoding="utf-8") as f:
         f.write(sentence + "\n")
+    # Verify the write round-trips: catch silent truncation or
+    # encoding failures instead of reporting success on a bad file.
+    with open(output_path, "r", encoding="utf-8") as f:
+        written = f.read()
+    if written != sentence + "\n":
+        raise RuntimeError(
+            f"verification failed: {output_path} does not match the sentence"
+        )
+    print(f"Wrote {len(sentence)}-char entry to {output_path}:")
+    print(sentence)
 
 
 if __name__ == "__main__":
